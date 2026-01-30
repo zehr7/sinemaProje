@@ -1,0 +1,47 @@
+{% for movie in movies %}
+<div class="col-lg-3 col-md-4 col-sm-6 mb-4 movie-fade-in">
+    <div class="movie-card-wrapper" style="background: #121212; border-radius: 12px; overflow: hidden; height: 100%; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; display: flex; flex-direction: column; position: relative;">
+        
+        <a href="{% url 'movie_detail' movie.id %}" style="text-decoration: none; height: 100%; display: flex; flex-direction: column;">
+            
+            <div class="poster-box" style="height: 380px; width: 100%; position: relative; overflow: hidden;">
+                <img src="{{ movie.poster }}" alt="{{ movie.title }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;">
+                
+                <div class="view-btn" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(229, 9, 20, 0.85); backdrop-filter: blur(4px); color: white; padding: 12px 30px; border-radius: 50px; font-weight: 800; opacity: 0; transition: 0.3s; letter-spacing: 1.5px; box-shadow: 0 0 20px rgba(229, 9, 20, 0.5);">
+                    DETAYLAR <i class="fas fa-arrow-right ms-2"></i>
+                </div>
+
+                <div style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.8); padding: 5px 12px; border-radius: 8px; color: #ffc107; font-weight: bold; font-size: 0.85rem; border: 1px solid rgba(255,255,255,0.1);">
+                    <i class="fas fa-star me-1"></i>{{ movie.rating }}
+                </div>
+            </div>
+
+            <div class="card-body" style="padding: 15px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(to bottom, #121212, #080808);">
+                <div>
+                    <h6 style="color: white; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; font-size: 1.05rem;">{{ movie.title }}</h6>
+                    <div style="display: flex; justify-content: space-between; color: #999; font-size: 0.8rem; margin-bottom: 15px; font-weight: 500;">
+                        <span>{{ movie.genre }}</span>
+                        <span>{{ movie.duration }} dk</span>
+                    </div>
+                </div>
+                
+                <div class="btn-ticket-custom" style="display: block; text-align: center; border: 1px solid #e50914; color: #e50914; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; transition: 0.3s; margin-top: auto;">
+                    BİLET AL <i class="fas fa-ticket-alt ms-2"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <style>
+        .movie-card-wrapper:hover { transform: translateY(-8px); border-color: #e50914 !important; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+        .movie-card-wrapper:hover img { transform: scale(1.1); filter: brightness(0.5); }
+        .movie-card-wrapper:hover .view-btn { opacity: 1 !important; transform: translate(-50%, -50%) scale(1.1) !important; }
+        .movie-card-wrapper:hover .btn-ticket-custom { background: #e50914; color: white !important; box-shadow: 0 0 15px rgba(229, 9, 20, 0.4); }
+    </style>
+</div>
+{% empty %}
+<div class="col-12 text-center py-5">
+    <div style="font-size: 4rem; color: #222; margin-bottom: 20px;"><i class="fas fa-film"></i></div>
+    <h4 class="text-white-50">Aradığınız kriterde film bulunamadı.</h4>
+</div>
+{% endfor %}

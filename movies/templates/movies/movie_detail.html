@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ movie.title }} | CineCore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- GENEL ATMOSFER --- */
+        body { 
+            background-color: #05070a; color: white; font-family: 'Segoe UI', sans-serif; 
+            background-image: radial-gradient(circle at 50% 0%, #1a222a 0%, #05070a 100%);
+            min-height: 100vh;
+        }
+        
+        /* NAVBAR */
+        .navbar { background: rgba(5, 7, 10, 0.9); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        /* --- HERO BÖLÜMÜ --- */
+        .movie-hero { 
+            position: relative; padding: 120px 0 40px 0; 
+            /* DÜZELTME: .url kaldırıldı, senin sistemine uygun hale getirildi */
+            background: url('{{ movie.poster }}') no-repeat center top / cover;
+        }
+        .movie-hero::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(5,7,10,0.85) 0%, #05070a 100%);
+            backdrop-filter: blur(8px);
+        }
+        .hero-content { position: relative; z-index: 2; }
+        
+        .poster-frame {
+            border-radius: 15px; box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255,255,255,0.2); transition: transform 0.3s;
+        }
+        .poster-frame:hover { transform: scale(1.02); border-color: #e50914; }
+
+        /* --- SEKME (TAB) MENÜSÜ --- */
+        .custom-tabs { border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 30px; }
+        .custom-tabs .nav-link { 
+            color: #888; background: transparent; border: none; 
+            font-weight: 700; font-size: 1.1rem; padding: 15px 25px; 
+            text-transform: uppercase; letter-spacing: 1px; transition: 0.3s;
+        }
+        .custom-tabs .nav-link:hover { color: white; }
+        .custom-tabs .nav-link.active { 
+            color: #e50914; background: transparent; 
+            border-bottom: 3px solid #e50914; 
+        }
+
+        /* --- YORUMLAR --- */
+        .review-card { background: rgba(255,255,255,0.03); border-radius: 10px; padding: 20px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.05); }
+        .review-user { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .user-avatar { width: 40px; height: 40px; background: #e50914; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .star-rating i { color: #ffc107; font-size: 0.8rem; }
+        
+        /* --- FİLTRE CAM PANELİ --- */
+        .filter-glass-panel {
+            background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px;
+            padding: 25px; margin-top: 50px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        .custom-select-neon {
+            background: #0f1318; border: 1px solid #333; color: white;
+            padding: 12px; border-radius: 8px; width: 100%; font-weight: 600;
+            transition: 0.3s; cursor: pointer;
+        }
+        .custom-select-neon:focus { border-color: #e50914; outline: none; }
+
+        /* --- SEANSLAR --- */
+        .time-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2);
+            color: white; padding: 10px 20px; border-radius: 50px; text-decoration: none;
+            font-weight: 700; transition: 0.3s; display: inline-block; min-width: 80px; text-align: center;
+        }
+        .time-btn:hover, .time-btn.active { background: #e50914; border-color: #e50914; color: white; }
+
+        /* --- 3D SİNEMA SALONU --- */
+        .cinema-room { perspective: 800px; margin-top: 50px; display: flex; flex-direction: column; align-items: center; }
+        .screen-container {
+            width: 80%; max-width: 600px; height: 60px;
+            background: linear-gradient(to bottom, #fff, transparent);
+            transform: rotateX(-30deg) scale(0.9);
+            box-shadow: 0 20px 50px rgba(255, 255, 255, 0.3);
+            border-radius: 10px; opacity: 0.5; margin-bottom: 50px; position: relative;
+        }
+        .screen-text { position: absolute; width: 100%; text-align: center; top: -30px; color: #555; font-size: 0.8rem; letter-spacing: 5px; }
+
+        .seat {
+            width: 35px; height: 35px; background: #2a3b4c; border-radius: 8px 8px 4px 4px;
+            cursor: pointer; transition: 0.3s; margin: 4px; border-bottom: 3px solid #1a2530;
+        }
+        .seat:hover:not(.occupied) { transform: scale(1.2); background: #3b5066; border-color: #e50914; }
+        .seat.selected { background: #e50914; box-shadow: 0 0 15px #e50914; border-bottom: 3px solid #b20710; }
+        .seat.occupied { background: #151515; opacity: 0.4; cursor: not-allowed; border-bottom: 3px solid #000; }
+
+        /* --- SAĞ TARAF: BİLET ÖZETİ --- */
+        .ticket-summary {
+            background: #111; border: 1px solid #222; border-radius: 16px;
+            padding: 25px; position: sticky; top: 100px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        .btn-buy-neon {
+            width: 100%; padding: 15px; border: none; border-radius: 8px;
+            background: linear-gradient(45deg, #e50914, #b20710);
+            color: white; font-weight: 800; letter-spacing: 1px; transition: 0.3s;
+        }
+        .btn-buy-neon:hover { box-shadow: 0 0 20px #e50914; transform: scale(1.02); }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-danger fs-3" href="{% url 'movie_list' %}"><i class="fas fa-chevron-left me-2"></i>CINECORE</a>
+            <div class="ms-auto d-flex align-items-center">
+                {% if user.is_authenticated %}
+                    <span class="text-white-50 me-2 small">Hoşgeldin,</span>
+                    <span class="fw-bold me-3">{{ user.username }}</span>
+                    <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-danger rounded-pill px-3">Çıkış</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-sm btn-danger rounded-pill px-3">Giriş</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="movie-hero">
+        <div class="hero-content container">
+            <div class="row">
+                <div class="col-lg-3 d-none d-lg-block">
+                    <img src="{{ movie.poster }}" class="img-fluid poster-frame w-100" alt="{{ movie.title }}">
+                </div>
+
+                <div class="col-lg-9 ps-lg-5">
+                    <h1 class="display-4 fw-900 text-uppercase mb-2">{{ movie.title }}</h1>
+                    <div class="d-flex gap-3 text-white-50 mb-4 small fw-bold">
+                        <span class="border border-secondary px-2 rounded">{{ movie.genre }}</span>
+                        <span><i class="far fa-clock me-1"></i>{{ movie.duration }} dk</span>
+                        <span class="text-warning"><i class="fas fa-star me-1"></i>{{ movie.rating }}</span>
+                    </div>
+
+                    <ul class="nav nav-tabs custom-tabs" id="movieTabs" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-summary">ÖZET</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-trailer">FRAGMAN</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-reviews">YORUMLAR <span class="badge bg-secondary ms-1">{{ reviews.count }}</span></button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content mb-5">
+                        <div class="tab-pane fade show active" id="tab-summary">
+                            <p class="text-white-50 lead fs-6">{{ movie.description }}</p>
+                            <div class="mt-4">
+                                <h6 class="text-white fw-bold mb-3">OYUNCU KADROSU</h6>
+                                <div class="d-flex gap-3 overflow-auto">
+                                    <div class="d-flex align-items-center gap-2 bg-dark p-2 rounded border border-secondary border-opacity-25">
+                                        <div class="user-avatar bg-secondary"><i class="fas fa-user"></i></div>
+                                        <div><small class="d-block text-white">Başrol</small><small class="text-white-50">Bilinmiyor</small></div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2 bg-dark p-2 rounded border border-secondary border-opacity-25">
+                                        <div class="user-avatar bg-secondary"><i class="fas fa-video"></i></div>
+                                        <div><small class="d-block text-white">Yönetmen</small><small class="text-white-50">Bilinmiyor</small></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="tab-trailer">
+                            <div class="ratio ratio-16x9 border border-secondary rounded overflow-hidden">
+                                {% if movie.trailer_url %}
+                                    <iframe src="{{ movie.trailer_url }}" allowfullscreen></iframe>
+                                {% else %}
+                                    <div class="d-flex align-items-center justify-content-center bg-dark">
+                                        <div class="text-center text-white-50">
+                                            <i class="fas fa-play-circle fa-3x mb-3"></i>
+                                            <p>Fragman yüklenmedi.</p>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="tab-reviews">
+                             {% if user.is_authenticated %}
+                                <div class="mb-4">
+                                    <form method="POST">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="review_submit" value="1">
+                                        
+                                        <input type="hidden" name="city" value="{{ selected_city|default:'' }}">
+                                        <input type="hidden" name="cinema" value="{{ selected_cinema|default:'' }}">
+                                        <input type="hidden" name="date" value="{{ selected_date|default:'' }}">
+
+                                        <div class="d-flex gap-2 mb-2">
+                                            <select name="rating" class="form-select form-select-sm bg-dark text-white border-secondary" style="width: 120px;">
+                                                <option value="5">5 Yıldız</option>
+                                                <option value="4">4 Yıldız</option>
+                                                <option value="3">3 Yıldız</option>
+                                                <option value="2">2 Yıldız</option>
+                                                <option value="1">1 Yıldız</option>
+                                            </select>
+                                        </div>
+                                        <textarea name="review_text" class="form-control bg-dark text-white border-secondary mb-2" rows="2" placeholder="Film hakkında ne düşünüyorsun?" required></textarea>
+                                        <button class="btn btn-danger btn-sm px-4">Gönder</button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-dark text-center small mb-4">
+                                    Yorum yapmak için <a href="{% url 'login' %}" class="text-danger fw-bold">giriş yapmalısın.</a>
+                                </div>
+                            {% endif %}
+
+                            <hr class="border-secondary my-4">
+
+                             {% for review in reviews %}
+                                <div class="review-card">
+                                    <div class="review-user">
+                                        <div class="user-avatar">{{ review.user.username|slice:":1"|upper }}</div>
+                                        <div>
+                                            <span class="fw-bold d-block">{{ review.user.username }}</span>
+                                            <div class="star-rating">
+                                                {% for i in "12345"|make_list %}
+                                                    {% if forloop.counter <= review.rating %}
+                                                        <i class="fas fa-star text-warning"></i>
+                                                    {% else %}
+                                                        <i class="far fa-star text-secondary"></i>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <small class="ms-auto text-white-50">{{ review.created_at|date:"d M Y" }}</small>
+                                    </div>
+                                    <p class="text-white-50 small mb-0">{{ review.text }}</p>
+                                </div>
+                            {% empty %}
+                                <p class="text-center text-white-50 py-3">Henüz yorum yok. İlk yorumu sen yap!</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="filter-glass-panel">
+                        <h5 class="fw-bold mb-4 border-bottom border-secondary pb-2"><i class="fas fa-ticket-alt text-danger me-2"></i>BİLET AL</h5>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="small text-secondary fw-bold mb-1">ŞEHİR</label>
+                                <select id="citySelect" class="custom-select-neon" onchange="updateFilter('city')">
+                                    <option value="">Seçiniz...</option>
+                                    {% for city in cities %}
+                                        <option value="{{ city.id }}" {% if selected_city == city.id %}selected{% endif %}>{{ city.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="small text-secondary fw-bold mb-1">SİNEMA</label>
+                                <select id="cinemaSelect" class="custom-select-neon" onchange="updateFilter('cinema')" {% if not selected_city %}disabled{% endif %}>
+                                    <option value="">{% if not selected_city %}Önce Şehir{% else %}Seçiniz...{% endif %}</option>
+                                    {% for cinema in cinemas %}
+                                        <option value="{{ cinema.id }}" {% if selected_cinema == cinema.id %}selected{% endif %}>{{ cinema.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="small text-secondary fw-bold mb-1">TARİH</label>
+                                <input type="date" id="dateSelect" class="custom-select-neon" value="{{ selected_date|default:'' }}" onchange="updateFilter('date')" {% if not selected_cinema %}disabled{% endif %}>
+                            </div>
+                        </div>
+
+                        {% if showtimes %}
+                            <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 animate__animated animate__fadeIn">
+                                {% regroup showtimes by hall as hall_list %}
+                                {% for hall in hall_list %}
+                                    <div class="d-flex align-items-center mb-3 p-2 rounded" style="background: rgba(0,0,0,0.3);">
+                                        <div class="me-4 text-white-50 fw-bold" style="min-width: 100px;">{{ hall.grouper.name }}</div>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            {% for show in hall.list %}
+                                                <a href="?city={{ selected_city }}&cinema={{ selected_cinema }}&date={{ selected_date }}&showtime={{ show.id }}" 
+                                                   class="time-btn {% if current_showtime.id == show.id %}active{% endif %}">
+                                                    {{ show.start_time|date:"H:i" }}
+                                                </a>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% elif selected_cinema %}
+                            <div class="alert alert-dark mt-3 border-secondary text-center text-white-50">
+                                Bu tarihte seans bulunamadı.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if current_showtime %}
+    <div class="container pb-5">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="bg-dark bg-opacity-50 p-5 rounded-4 border border-secondary border-opacity-25 shadow-lg h-100">
+                    <div class="cinema-room">
+                        <div class="screen-text">PERDE</div>
+                        <div class="screen-container"></div>
+                        
+                        <div class="seats-container">
+                            {% for row in "ABCDEF"|make_list %}
+                                <div class="d-flex justify-content-center gap-2 mb-2">
+                                    <small class="text-secondary align-self-center me-2" style="width:15px">{{ row }}</small>
+                                    {% for i in "123456789"|make_list %}
+                                        {% with s_id=row|add:i %}
+                                            <div class="seat {% if s_id in occupied_list %}occupied{% endif %}" onclick="toggleSeat(this)" data-seat="{{ s_id }}" title="Koltuk {{ s_id }}"></div>
+                                        {% endwith %}
+                                    {% endfor %}
+                                    <small class="text-secondary align-self-center ms-2" style="width:15px">{{ row }}</small>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-flex gap-4 mt-5 text-small text-white-50">
+                            <div class="d-flex align-items-center gap-2"><div class="seat" style="width:20px; height:20px; cursor:default;"></div> Boş</div>
+                            <div class="d-flex align-items-center gap-2"><div class="seat selected" style="width:20px; height:20px; cursor:default;"></div> Seçili</div>
+                            <div class="d-flex align-items-center gap-2"><div class="seat occupied" style="width:20px; height:20px; cursor:default;"></div> Dolu</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 mt-4 mt-lg-0">
+                <div class="ticket-summary">
+                    <div class="text-center border-bottom border-secondary pb-3 mb-3">
+                        <h4 class="fw-bold mb-0 text-white">BİLET ÖZETİ</h4>
+                        <small class="text-white-50">{{ current_showtime.start_time|date:"d F Y" }}</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2 text-white-50"><span>Film</span><span class="text-white">{{ movie.title }}</span></div>
+                    <div class="d-flex justify-content-between mb-2 text-white-50"><span>Sinema</span><span class="text-white">{{ current_showtime.hall.cinema.name }}</span></div>
+                    <div class="d-flex justify-content-between mb-2 text-white-50"><span>Salon</span><span class="text-white">{{ current_showtime.hall.name }}</span></div>
+                    <div class="d-flex justify-content-between mb-2 text-white-50"><span>Seans</span><span class="text-warning">{{ current_showtime.start_time|date:"H:i" }}</span></div>
+
+                    <div id="selection-area" style="display:none;" class="mt-4 pt-3 border-top border-secondary">
+                        <div class="d-flex justify-content-between text-danger fw-bold mb-3"><span>Koltuklar</span><span id="seat-list"></span></div>
+                        <div class="text-center fw-bold text-white fs-2 mb-4" id="total-price">0 TL</div>
+
+                        {% if user.is_authenticated %}
+                            <form method="POST" id="pay-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="seats" id="hidden_seats">
+                                <input type="hidden" name="ticket_submit" value="1">
+                                <input type="hidden" name="city" value="{{ current_showtime.hall.cinema.city.name }}">
+                                <input type="hidden" name="card_number" value="1234"> 
+                                <input type="hidden" name="address" value="Auto">
+                                <button class="btn-buy-neon">ÖDEMEYİ TAMAMLA</button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn btn-outline-light w-100">Satın Almak İçin Giriş Yap</a>
+                        {% endif %}
+                    </div>
+                    
+                    <div id="empty-msg" class="text-center text-white-50 mt-4 py-4">
+                        <i class="fas fa-couch fa-2x mb-2"></i><br>Lütfen soldan koltuk seçiniz.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function updateFilter(changed) {
+            const citySelect = document.getElementById('citySelect');
+            const cinemaSelect = document.getElementById('cinemaSelect');
+            const dateSelect = document.getElementById('dateSelect');
+            const city = citySelect ? citySelect.value : '';
+            const cinema = cinemaSelect ? cinemaSelect.value : '';
+            const date = dateSelect ? dateSelect.value : '';
+            const params = new URLSearchParams(window.location.search); // Mevcut URL parametrelerini al
+
+            if (changed === 'city') {
+                if (city) params.set('city', city);
+                params.delete('cinema'); // Şehir değişirse sinemayı sıfırla
+            } else if (changed === 'cinema') {
+                if (city) params.set('city', city);
+                if (cinema) params.set('cinema', cinema);
+            } else {
+                if (city) params.set('city', city);
+                if (cinema) params.set('cinema', cinema);
+                if (date) params.set('date', date);
+            }
+            if(changed) params.delete('showtime');
+            
+            window.location.search = params.toString();
+        }
+
+        let selectedSeats = [];
+        const priceStr = "{{ current_showtime.price|default:0 }}".replace(',', '.');
+        const price = parseFloat(priceStr) || 150;
+
+        function toggleSeat(el) {
+            if (el.classList.contains('occupied')) return;
+            el.classList.toggle('selected');
+            const sId = el.getAttribute('data-seat');
+            
+            if (el.classList.contains('selected')) { selectedSeats.push(sId); } 
+            else { selectedSeats = selectedSeats.filter(s => s !== sId); }
+            updateTicketSummary();
+        }
+
+        function updateTicketSummary() {
+            const list = document.getElementById('seat-list');
+            const total = document.getElementById('total-price');
+            const area = document.getElementById('selection-area');
+            const emptyMsg = document.getElementById('empty-msg');
+            const input = document.getElementById('hidden_seats');
+            
+            if (selectedSeats.length > 0) {
+                area.style.display = 'block'; emptyMsg.style.display = 'none';
+                selectedSeats.sort();
+                list.innerText = selectedSeats.join(', ');
+                total.innerText = (selectedSeats.length * price) + " TL";
+                if(input) input.value = selectedSeats.join(',');
+            } else {
+                area.style.display = 'none'; emptyMsg.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
