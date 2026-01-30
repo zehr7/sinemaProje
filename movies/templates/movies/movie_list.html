@@ -12,7 +12,6 @@
         html, body { margin: 0; padding: 0; overflow-x: hidden; width: 100%; }
         body {
             background-color: #05070a; color: #fff; font-family: 'Segoe UI', sans-serif;
-            /* DÜZELTME: Arka plan resmi artık daha belirgin (Overlay opacity 0.5 -> 0.3) */
             background-image: linear-gradient(to bottom, rgba(5, 7, 10, 0.3), rgba(5, 7, 10, 0.95)), url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=2070&auto=format&fit=crop');
             background-attachment: fixed; background-size: cover; background-position: center;
         }
@@ -88,13 +87,35 @@
         .movie-fade-in:nth-child(3) { animation-delay: 0.3s; }
         .movie-fade-in:nth-child(4) { animation-delay: 0.4s; }
 
-        /* FOOTER */
-        .modern-footer { background-color: #080a0c; margin-top: 100px; padding: 80px 0 30px 0; border-top: 1px solid rgba(255,255,255,0.05); }
-        .footer-logo { font-weight: 900; letter-spacing: 2px; color: #fff; text-decoration: none; margin-bottom: 20px; display: inline-block;}
-        .social-icon { width: 40px; height: 40px; background: rgba(255,255,255,0.05); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; text-decoration: none; margin-right: 10px; transition: 0.3s; }
-        .social-icon:hover { background: #e50914; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(229, 9, 20, 0.4); color: white;}
-        .contact-item { display: flex; align-items: start; gap: 15px; margin-bottom: 20px; color: #aaa; font-size: 0.95rem;}
-        .contact-item i { color: #e50914; margin-top: 5px; }
+        /* --- MODERN FOOTER CSS --- */
+        .modern-footer { 
+            background-color: #020305; 
+            margin-top: 80px; 
+            padding: 70px 0 30px 0; 
+            border-top: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+        }
+        .modern-footer a { text-decoration: none !important; transition: 0.3s; }
+        .footer-logo { font-weight: 900; letter-spacing: 2px; color: #fff !important; font-size: 1.8rem; margin-bottom: 20px; display: inline-block; }
+        .footer-desc { color: #777; font-size: 0.9rem; line-height: 1.7; max-width: 300px; }
+        .social-links { display: flex; gap: 10px; margin-top: 20px; }
+        .social-icon { width: 40px; height: 40px; background: rgba(255,255,255,0.05); color: #aaa !important; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid rgba(255,255,255,0.05); }
+        .social-icon:hover { background: #e50914; color: white !important; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(229,9,20,0.3); border-color: #e50914; }
+        .footer-heading { color: white; font-weight: 700; font-size: 1rem; margin-bottom: 25px; position: relative; padding-left: 15px; }
+        .footer-heading::before { content: ''; position: absolute; left: 0; top: 3px; bottom: 3px; width: 3px; background: #e50914; border-radius: 2px; }
+        .footer-links { list-style: none; padding: 0; margin: 0; }
+        .footer-links li { margin-bottom: 12px; }
+        .footer-links a { color: #888 !important; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
+        .footer-links a:hover { color: #e50914 !important; transform: translateX(5px); }
+        .footer-links a::before { content: '\f054'; font-family: 'Font Awesome 5 Free'; font-weight: 900; font-size: 0.7rem; opacity: 0; transition: 0.3s; }
+        .footer-links a:hover::before { opacity: 1; }
+        .contact-box { display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.02); padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; }
+        .contact-box:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); }
+        .contact-icon { font-size: 1.2rem; color: #e50914; }
+        .contact-info span { display: block; }
+        .contact-label { font-size: 0.8rem; color: #555; font-weight: 700; text-transform: uppercase; }
+        .contact-value { color: #ccc; font-weight: 500; font-size: 0.95rem; }
+        .copyright-bar { border-top: 1px solid rgba(255,255,255,0.05); margin-top: 50px; padding-top: 20px; text-align: center; color: #555; font-size: 0.85rem; }
     </style>
 </head>
 <body>
@@ -246,46 +267,54 @@
         <div class="container">
             <div class="row gy-5">
                 <div class="col-lg-4 col-md-6">
-                    <a href="#" class="footer-logo fs-2">CINECORE</a>
+                    <a href="#" class="footer-logo">CINECORE</a>
                     <p class="footer-desc">
-                        Sinemanın büyüsünü en üst kalitede yaşamanız için buradayız. 
-                        En yeni filmler, konforlu salonlar ve unutulmaz anlar CineCore ile başlar.
+                        Sinema tutkusunu teknolojiyle buluşturuyoruz. En yeni filmler, ultra konforlu salonlar ve eşsiz bir atmosfer CineCore'da sizi bekliyor.
                     </p>
-                    <div class="mt-4">
-                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                    <div class="social-links">
                         <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
                         <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-tiktok"></i></a>
                     </div>
                 </div>
-                <div class="col-lg-4 col-md-6">
-                    <h5 class="footer-heading">HIZLI ERİŞİM</h5>
+                <div class="col-lg-4 col-md-6 ps-lg-5">
+                    <h5 class="footer-heading">KEŞFET</h5>
                     <ul class="footer-links">
                         <li><a href="{% url 'movie_list' %}">Ana Sayfa</a></li>
-                        <li><a href="#movieGrid">Vizyondaki Filmler</a></li>
+                        <li><a href="#movieGrid">Vizyondakiler</a></li>
                         <li><a href="#">Yakında Gelecekler</a></li>
                         <li><a href="{% url 'profile' %}">Biletlerim</a></li>
                         <li><a href="#">Kampanyalar</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-4 col-md-12">
-                    <h5 class="footer-heading">BİZE ULAŞIN</h5>
-                    <div class="contact-item">
-                        <i class="fas fa-map-marker-alt fa-lg"></i>
-                        <div><span class="d-block fw-bold text-white">Merkez Ofis</span><span>Levent, Büyükdere Cd. No:199<br>Şişli / İstanbul</span></div>
+                    <h5 class="footer-heading">İLETİŞİM</h5>
+                    <div class="contact-box">
+                        <i class="fas fa-map-marker-alt contact-icon"></i>
+                        <div class="contact-info">
+                            <span class="contact-label">Adres</span>
+                            <span class="contact-value">Levent, Büyükdere Cd. No:199, İstanbul</span>
+                        </div>
                     </div>
-                    <div class="contact-item">
-                        <i class="fas fa-phone-alt fa-lg"></i>
-                        <div><span class="d-block fw-bold text-white">Müşteri Hizmetleri</span><span>0850 123 45 67</span></div>
+                    <div class="contact-box">
+                        <i class="fas fa-phone-alt contact-icon"></i>
+                        <div class="contact-info">
+                            <span class="contact-label">Müşteri Hattı</span>
+                            <span class="contact-value">0850 123 45 67</span>
+                        </div>
                     </div>
-                    <div class="contact-item">
-                        <i class="fas fa-envelope fa-lg"></i>
-                        <div><span class="d-block fw-bold text-white">E-Posta</span><span>info@cinecore.com</span></div>
+                    <div class="contact-box">
+                        <i class="fas fa-envelope contact-icon"></i>
+                        <div class="contact-info">
+                            <span class="contact-label">E-Posta</span>
+                            <span class="contact-value">destek@cinecore.com</span>
+                        </div>
                     </div>
                 </div>
             </div>
             <div class="copyright-bar">
-                <p class="mb-0">&copy; 2026 CineCore Sinemaları. Tüm hakları saklıdır.</p>
+                <p class="mb-0">&copy; 2026 CineCore Sinemaları. Tüm hakları saklıdır. <span class="text-danger ms-2">♥</span></p>
             </div>
         </div>
     </footer>
@@ -296,8 +325,12 @@
         function handleCityChange(select) {
             const cityId = select.value;
             const url = new URL(window.location.href);
-            url.searchParams.set('city', cityId);
-            url.searchParams.delete('cinema');
+            if (cityId) {
+                url.searchParams.set('city', cityId);
+            } else {
+                url.searchParams.delete('city');
+            }
+            url.searchParams.delete('cinema'); // Şehir değişirse sinemayı sıfırla
             window.location.href = url.toString();
         }
 

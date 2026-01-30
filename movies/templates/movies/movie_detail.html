@@ -21,7 +21,6 @@
         /* --- HERO BÖLÜMÜ --- */
         .movie-hero { 
             position: relative; padding: 120px 0 40px 0; 
-            /* DÜZELTME: .url kaldırıldı, senin sistemine uygun hale getirildi */
             background: url('{{ movie.poster }}') no-repeat center top / cover;
         }
         .movie-hero::before {
@@ -96,17 +95,94 @@
         .seat.selected { background: #e50914; box-shadow: 0 0 15px #e50914; border-bottom: 3px solid #b20710; }
         .seat.occupied { background: #151515; opacity: 0.4; cursor: not-allowed; border-bottom: 3px solid #000; }
 
-        /* --- SAĞ TARAF: BİLET ÖZETİ --- */
+        /* --- SAĞ TARAF: DİJİTAL NEON BİLET TASARIMI --- */
         .ticket-summary {
-            background: #111; border: 1px solid #222; border-radius: 16px;
-            padding: 25px; position: sticky; top: 100px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            background: linear-gradient(160deg, #1a1c20 0%, #050505 100%);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 0;
+            position: sticky; top: 100px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+            color: white;
         }
+
+        /* Biletin Üst Kısmı */
+        .ticket-header {
+            background: linear-gradient(to bottom, #e50914, #b20710);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .ticket-header h4 { margin: 0; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; font-size: 1.2rem; }
+        .ticket-header small { color: rgba(255,255,255,0.8); font-size: 0.85rem; font-weight: 600; }
+
+        /* Bilet Detayları */
+        .ticket-body { padding: 25px; }
+        .ticket-row {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 15px; border-bottom: 1px dashed rgba(255,255,255,0.1);
+            padding-bottom: 8px;
+        }
+        .ticket-row:last-child { border: none; margin-bottom: 0; }
+        .ticket-label { color: #888; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
+        .ticket-value { font-weight: 700; color: #fff; text-align: right; }
+
+        /* Koltuk & Fiyat Alanı (Alt Kısım) */
+        .ticket-footer {
+            background: rgba(255,255,255,0.03);
+            padding: 25px;
+            border-top: 3px dashed rgba(255,255,255,0.1); /* Koparma çizgisi */
+            position: relative;
+        }
+
+        /* Kenardaki Çentikler (Ticket Notch) */
+        .ticket-footer::before, .ticket-footer::after {
+            content: ''; position: absolute; top: -10px; width: 20px; height: 20px;
+            background: #05070a; /* Arkaplan rengiyle aynı olmalı */
+            border-radius: 50%;
+        }
+        .ticket-footer::before { left: -10px; }
+        .ticket-footer::after { right: -10px; }
+
+        .price-tag {
+            font-size: 2.5rem; font-weight: 800; color: #e50914;
+            text-align: center; margin: 15px 0;
+            text-shadow: 0 0 20px rgba(229, 9, 20, 0.4);
+        }
+
+        /* Satın Al Butonu */
         .btn-buy-neon {
-            width: 100%; padding: 15px; border: none; border-radius: 8px;
-            background: linear-gradient(45deg, #e50914, #b20710);
-            color: white; font-weight: 800; letter-spacing: 1px; transition: 0.3s;
+            width: 100%; padding: 15px; border: none; border-radius: 12px;
+            background: linear-gradient(45deg, #e50914, #ff4b55);
+            color: white; font-weight: 800; letter-spacing: 1.5px;
+            transition: 0.4s; position: relative; overflow: hidden;
+            box-shadow: 0 10px 20px rgba(229, 9, 20, 0.3);
         }
-        .btn-buy-neon:hover { box-shadow: 0 0 20px #e50914; transform: scale(1.02); }
+        .btn-buy-neon:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(229, 9, 20, 0.5);
+        }
+
+        /* YENİ: Barkod yerine Şık Bilgi Çubuğu */
+        .ticket-info-bar {
+            margin-top: 25px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 8px;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .ticket-id {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            color: #666;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
@@ -333,37 +409,67 @@
 
             <div class="col-lg-4 mt-4 mt-lg-0">
                 <div class="ticket-summary">
-                    <div class="text-center border-bottom border-secondary pb-3 mb-3">
-                        <h4 class="fw-bold mb-0 text-white">BİLET ÖZETİ</h4>
-                        <small class="text-white-50">{{ current_showtime.start_time|date:"d F Y" }}</small>
+                    <div class="ticket-header">
+                        <h4>BİLET ÖZETİ</h4>
+                        <small>{{ current_showtime.start_time|date:"d F Y, l" }}</small>
                     </div>
 
-                    <div class="d-flex justify-content-between mb-2 text-white-50"><span>Film</span><span class="text-white">{{ movie.title }}</span></div>
-                    <div class="d-flex justify-content-between mb-2 text-white-50"><span>Sinema</span><span class="text-white">{{ current_showtime.hall.cinema.name }}</span></div>
-                    <div class="d-flex justify-content-between mb-2 text-white-50"><span>Salon</span><span class="text-white">{{ current_showtime.hall.name }}</span></div>
-                    <div class="d-flex justify-content-between mb-2 text-white-50"><span>Seans</span><span class="text-warning">{{ current_showtime.start_time|date:"H:i" }}</span></div>
-
-                    <div id="selection-area" style="display:none;" class="mt-4 pt-3 border-top border-secondary">
-                        <div class="d-flex justify-content-between text-danger fw-bold mb-3"><span>Koltuklar</span><span id="seat-list"></span></div>
-                        <div class="text-center fw-bold text-white fs-2 mb-4" id="total-price">0 TL</div>
-
-                        {% if user.is_authenticated %}
-                            <form method="POST" id="pay-form">
-                                {% csrf_token %}
-                                <input type="hidden" name="seats" id="hidden_seats">
-                                <input type="hidden" name="ticket_submit" value="1">
-                                <input type="hidden" name="city" value="{{ current_showtime.hall.cinema.city.name }}">
-                                <input type="hidden" name="card_number" value="1234"> 
-                                <input type="hidden" name="address" value="Auto">
-                                <button class="btn-buy-neon">ÖDEMEYİ TAMAMLA</button>
-                            </form>
-                        {% else %}
-                            <a href="{% url 'login' %}" class="btn btn-outline-light w-100">Satın Almak İçin Giriş Yap</a>
-                        {% endif %}
+                    <div class="ticket-body">
+                        <div class="ticket-row">
+                            <span class="ticket-label"><i class="fas fa-film me-2"></i>Film</span>
+                            <span class="ticket-value text-truncate" style="max-width: 150px;">{{ movie.title }}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span class="ticket-label"><i class="fas fa-map-marker-alt me-2"></i>Sinema</span>
+                            <span class="ticket-value">{{ current_showtime.hall.cinema.name }}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span class="ticket-label"><i class="fas fa-door-open me-2"></i>Salon</span>
+                            <span class="ticket-value">{{ current_showtime.hall.name }}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span class="ticket-label"><i class="far fa-clock me-2"></i>Seans</span>
+                            <span class="ticket-value text-warning">{{ current_showtime.start_time|date:"H:i" }}</span>
+                        </div>
                     </div>
-                    
-                    <div id="empty-msg" class="text-center text-white-50 mt-4 py-4">
-                        <i class="fas fa-couch fa-2x mb-2"></i><br>Lütfen soldan koltuk seçiniz.
+
+                    <div class="ticket-footer">
+                        <div id="selection-area" style="display:none;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="ticket-label text-danger">KOLTUKLAR</span>
+                                <span id="seat-list" class="fw-bold text-white"></span>
+                            </div>
+                            
+                            <div class="text-center">
+                                <div class="price-tag" id="total-price">0 TL</div>
+                            </div>
+
+                            {% if user.is_authenticated %}
+                                <form method="POST" id="pay-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="seats" id="hidden_seats">
+                                    <input type="hidden" name="ticket_submit" value="1">
+                                    <input type="hidden" name="city" value="{{ current_showtime.hall.cinema.city.name }}">
+                                    <input type="hidden" name="card_number" value="1234"> 
+                                    <input type="hidden" name="address" value="Auto">
+                                    <button class="btn-buy-neon">
+                                        ÖDEMEYİ TAMAMLA <i class="fas fa-arrow-right ms-2"></i>
+                                    </button>
+                                </form>
+                            {% else %}
+                                <a href="{% url 'login' %}" class="btn btn-outline-light w-100 rounded-pill py-2 fw-bold">Satın Almak İçin Giriş Yap</a>
+                            {% endif %}
+                        </div>
+                        
+                        <div id="empty-msg" class="text-center text-white-50 py-2">
+                            <i class="fas fa-couch fa-2x mb-3 opacity-50"></i>
+                            <p class="small mb-0">Lütfen soldaki plandan<br>koltuk seçiniz.</p>
+                        </div>
+
+                        <div class="ticket-info-bar">
+                            <span class="ticket-id">BİLET ID: 2026-XC9</span>
+                            <i class="fas fa-qrcode text-white fa-lg"></i>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -380,11 +486,11 @@
             const city = citySelect ? citySelect.value : '';
             const cinema = cinemaSelect ? cinemaSelect.value : '';
             const date = dateSelect ? dateSelect.value : '';
-            const params = new URLSearchParams(window.location.search); // Mevcut URL parametrelerini al
+            const params = new URLSearchParams(window.location.search);
 
             if (changed === 'city') {
                 if (city) params.set('city', city);
-                params.delete('cinema'); // Şehir değişirse sinemayı sıfırla
+                params.delete('cinema'); 
             } else if (changed === 'cinema') {
                 if (city) params.set('city', city);
                 if (cinema) params.set('cinema', cinema);

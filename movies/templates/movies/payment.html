@@ -2,133 +2,163 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title>Ödeme Yap | CineCore</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ödeme | CineCore</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { background-color: #0b0b0b; color: white; font-family: 'Segoe UI', sans-serif; padding-top: 80px; }
-        .navbar { background: rgba(11, 11, 11, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #333; }
+        body { background-color: #05070a; color: white; font-family: 'Segoe UI', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .payment-container { max-width: 900px; width: 100%; background: #0f1014; border-radius: 20px; box-shadow: 0 0 50px rgba(0,0,0,0.5); overflow: hidden; display: flex; flex-wrap: wrap; border: 1px solid rgba(255,255,255,0.05); }
         
-        .payment-container {
-            background: #161616; border: 1px solid #333; border-radius: 15px; padding: 40px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        /* Sol Taraf: Özet */
+        .summary-box { flex: 1; padding: 40px; background: linear-gradient(160deg, #1a1c20 0%, #050505 100%); position: relative; min-width: 300px; }
+        .movie-poster-sm { width: 80px; height: 120px; object-fit: cover; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 5px; }
+        .summary-label { color: #888; font-size: 0.9rem; }
+        .summary-val { font-weight: 600; color: #fff; }
+        .total-price { font-size: 2rem; font-weight: 800; color: #e50914; margin-top: 20px; }
+
+        /* Sağ Taraf: Kart Formu */
+        .form-box { flex: 1.5; padding: 40px; background: #0f1014; min-width: 350px; }
+        
+        /* Kredi Kartı Görseli */
+        .card-visual {
+            width: 320px; height: 190px; margin: 0 auto 30px auto;
+            border-radius: 15px; position: relative; perspective: 1000px;
         }
-        .form-control {
-            background: #0b0b0b; border: 1px solid #333; color: white; padding: 12px;
+        .card-front {
+            width: 100%; height: 100%; border-radius: 15px;
+            background: linear-gradient(45deg, #e50914, #b20710);
+            position: absolute; top: 0; left: 0;
+            padding: 20px; box-shadow: 0 10px 30px rgba(229, 9, 20, 0.3);
+            display: flex; flex-direction: column; justify-content: space-between;
+            color: white; font-family: 'Courier New', monospace; text-shadow: 0 1px 2px rgba(0,0,0,0.4);
         }
-        .form-control:focus {
-            background: #0b0b0b; color: white; border-color: #e50914; box-shadow: 0 0 0 0.2rem rgba(229, 9, 20, 0.25);
-        }
-        .summary-box {
-            background: #111; border: 1px solid #333; border-radius: 12px; padding: 25px;
-        }
-        .card-icon { font-size: 2rem; color: #ccc; margin-right: 10px; }
-        .credit-card-preview {
-            background: linear-gradient(135deg, #e50914, #83060c);
-            border-radius: 15px; height: 200px; padding: 25px; display: flex; flex-direction: column; justify-content: space-between;
-            box-shadow: 0 10px 30px rgba(229,9,20,0.3); margin-bottom: 30px; position: relative; overflow: hidden;
-        }
-        .chip { width: 40px; height: 30px; background: #ffd700; border-radius: 5px; margin-bottom: 20px; }
+        .chip { width: 40px; height: 30px; background: linear-gradient(135deg, #ffd700, #b8860b); border-radius: 5px; margin-bottom: 10px; }
+        .card-number-display { font-size: 1.4rem; letter-spacing: 2px; margin-bottom: 15px; }
+        .card-holder-display { text-transform: uppercase; font-size: 0.8rem; opacity: 0.8; }
+        .card-expiry-display { font-size: 0.9rem; }
+
+        /* Inputlar */
+        .form-control { background: #1a1c20; border: 1px solid #333; color: white; padding: 12px; }
+        .form-control:focus { background: #222; border-color: #e50914; box-shadow: none; color: white; }
+        .form-label { font-size: 0.85rem; color: #aaa; margin-bottom: 5px; font-weight: 600; }
+
+        .btn-pay { width: 100%; padding: 15px; background: #e50914; color: white; border: none; border-radius: 8px; font-weight: 800; font-size: 1rem; transition: 0.3s; margin-top: 20px; }
+        .btn-pay:hover { background: #ff1f2c; box-shadow: 0 0 20px rgba(229,9,20,0.4); }
+        
+        /* VAZGEÇ BUTONU */
+        .btn-cancel { display: block; text-align: center; margin-top: 15px; color: #666; text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: 0.3s; }
+        .btn-cancel:hover { color: white; }
     </style>
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold text-danger fs-4" href="#">CINECORE GÜVENLİ ÖDEME</a>
+<div class="payment-container animate__animated animate__fadeIn">
+    <div class="summary-box">
+        <h4 class="mb-4 fw-bold">SİPARİŞ ÖZETİ</h4>
+        <div class="d-flex gap-3 mb-4">
+            <img src="{{ showtime.movie.poster }}" class="movie-poster-sm">
+            <div>
+                <h5 class="mb-1">{{ showtime.movie.title }}</h5>
+                <div class="text-white-50 small">{{ showtime.hall.cinema.name }}</div>
+                <div class="text-white-50 small">{{ showtime.hall.name }}</div>
+            </div>
+        </div>
+        
+        <div class="summary-row">
+            <span class="summary-label">Tarih</span>
+            <span class="summary-val">{{ showtime.start_time|date:"d.m.Y" }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">Saat</span>
+            <span class="summary-val">{{ showtime.start_time|date:"H:i" }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">Koltuklar</span>
+            <span class="summary-val text-warning">{{ seat_display }}</span>
+        </div>
+        
+        <div class="mt-auto">
+            <div class="small text-white-50">Toplam Tutar</div>
+            <div class="total-price">{{ total_price }} TL</div>
+        </div>
     </div>
-</nav>
 
-<div class="container my-5">
-    <div class="row g-5">
-        <div class="col-lg-7">
-            <div class="payment-container">
-                <h4 class="mb-4 fw-bold"><i class="far fa-credit-card me-2 text-danger"></i>Kart Bilgileri</h4>
-                
-                <div class="credit-card-preview">
-                    <div class="chip"></div>
-                    <h3 class="text-white fw-bold mb-0" style="font-family: monospace; letter-spacing: 2px;">**** **** **** ****</h3>
-                    <div class="d-flex justify-content-between text-white mt-3">
-                        <small class="text-white-50 text-uppercase">Kart Sahibi</small>
-                        <small class="text-white-50 text-uppercase">SKT</small>
-                    </div>
-                    <div class="d-flex justify-content-between text-white">
-                        <span class="fw-bold">{{ user.username|upper }}</span>
-                        <span class="fw-bold">12/28</span>
-                    </div>
-                </div>
-
-                <form method="POST" action="{% url 'process_payment' %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="showtime_id" value="{{ showtime.id }}">
-                    <input type="hidden" name="seats" value="{{ seat_list }}">
-                    
-                    <div class="mb-3">
-                        <label class="form-label text-white-50">Kart Üzerindeki İsim</label>
-                        <input type="text" class="form-control" placeholder="Ad Soyad" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label text-white-50">Kart Numarası</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-dark border-secondary text-white"><i class="fas fa-credit-card"></i></span>
-                            <input type="text" class="form-control" placeholder="0000 0000 0000 0000" maxlength="19" required>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-6 mb-3">
-                            <label class="form-label text-white-50">Son Kullanma Tarihi</label>
-                            <input type="text" class="form-control" placeholder="AA/YY" maxlength="5" required>
-                        </div>
-                        <div class="col-6 mb-3">
-                            <label class="form-label text-white-50">CVC / CVV</label>
-                            <input type="text" class="form-control" placeholder="123" maxlength="3" required>
-                        </div>
-                    </div>
-                    
-                    <div class="form-check mb-4">
-                        <input class="form-check-input bg-dark border-secondary" type="checkbox" id="terms" required>
-                        <label class="form-check-label small text-white-50" for="terms">
-                            <a href="#" class="text-danger text-decoration-none">Mesafeli Satış Sözleşmesi</a>'ni okudum ve kabul ediyorum.
-                        </label>
-                    </div>
-
-                    <button type="submit" class="btn btn-danger w-100 py-3 fw-bold fs-5 shadow">
-                        {{ total_price }} TL ÖDE VE BİTİR <i class="fas fa-check-circle ms-2"></i>
-                    </button>
-                    <div class="text-center mt-3">
-                        <small class="text-white-50"><i class="fas fa-lock me-1"></i>256-bit SSL ile güvenli ödeme</small>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <div class="col-lg-5">
-            <div class="summary-box sticky-top" style="top: 100px;">
-                <h5 class="fw-bold border-bottom border-secondary pb-3 mb-4">SİPARİŞ ÖZETİ</h5>
-                
-                <div class="d-flex align-items-center mb-4">
-                    <img src="{{ showtime.movie.poster.url }}" style="width: 80px; border-radius: 8px;" class="me-3">
-                    <div>
-                        <h5 class="fw-bold mb-1">{{ showtime.movie.title }}</h5>
-                        <div class="text-white-50 small">{{ showtime.hall.cinema.name }}</div>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-between mb-2 text-white-50"><span>Tarih</span> <span class="text-white">{{ showtime.start_time|date:"d.m.Y" }}</span></div>
-                <div class="d-flex justify-content-between mb-2 text-white-50"><span>Saat</span> <span class="text-white">{{ showtime.start_time|date:"H:i" }}</span></div>
-                <div class="d-flex justify-content-between mb-2 text-white-50"><span>Salon</span> <span class="text-white">{{ showtime.hall.name }}</span></div>
-                <div class="d-flex justify-content-between mb-2 text-white-50"><span>Koltuklar</span> <span class="text-warning fw-bold">{{ seat_display }}</span></div>
-                
-                <hr class="border-secondary my-4">
-                
+    <div class="form-box">
+        <div class="card-visual">
+            <div class="card-front">
                 <div class="d-flex justify-content-between align-items-center">
-                    <span class="fs-5">TOPLAM TUTAR</span>
-                    <span class="fs-3 fw-bold text-danger">{{ total_price }} TL</span>
+                    <div class="chip"></div>
+                    <i class="fab fa-cc-mastercard fa-2x opacity-75"></i>
+                </div>
+                <div class="card-number-display" id="displayNum">#### #### #### ####</div>
+                <div class="d-flex justify-content-between align-items-end">
+                    <div>
+                        <div class="small opacity-50" style="font-size:0.6rem">KART SAHİBİ</div>
+                        <div class="card-holder-display" id="displayName">AD SOYAD</div>
+                    </div>
+                    <div>
+                        <div class="small opacity-50" style="font-size:0.6rem">SKT</div>
+                        <div class="card-expiry-display" id="displayDate">MM/YY</div>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <form method="POST" action="{% url 'process_payment' %}">
+            {% csrf_token %}
+            <input type="hidden" name="showtime_id" value="{{ showtime.id }}">
+            <input type="hidden" name="seats" value="{{ seat_list }}">
+            
+            <div class="mb-3">
+                <label class="form-label">Kart Numarası</label>
+                <input type="text" class="form-control" name="card_number" id="inputNum" placeholder="0000 0000 0000 0000" maxlength="19" required oninput="updateCard()">
+            </div>
+            
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label class="form-label">Ad Soyad</label>
+                    <input type="text" class="form-control" name="card_holder" id="inputName" placeholder="Adınız Soyadınız" required oninput="updateCard()">
+                </div>
+                <div class="col-3 mb-3">
+                    <label class="form-label">SKT</label>
+                    <input type="text" class="form-control" name="expiry" id="inputDate" placeholder="AA/YY" maxlength="5" required oninput="updateCard()">
+                </div>
+                <div class="col-3 mb-3">
+                    <label class="form-label">CVC</label>
+                    <input type="text" class="form-control" name="cvc" placeholder="123" maxlength="3" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-pay">
+                <i class="fas fa-lock me-2"></i>{{ total_price }} TL ÖDE
+            </button>
+            
+            <a href="javascript:history.back()" class="btn-cancel">
+                <i class="fas fa-arrow-left me-1"></i> Vazgeç ve Geri Dön
+            </a>
+        </form>
     </div>
 </div>
+
+<script>
+    function updateCard() {
+        const num = document.getElementById('inputNum').value || '#### #### #### ####';
+        const name = document.getElementById('inputName').value || 'AD SOYAD';
+        const date = document.getElementById('inputDate').value || 'MM/YY';
+        
+        document.getElementById('displayNum').innerText = num;
+        document.getElementById('displayName').innerText = name.toUpperCase();
+        document.getElementById('displayDate').innerText = date;
+    }
+    
+    // Kart numarasına boşluk ekleme
+    document.getElementById('inputNum').addEventListener('input', function (e) {
+        e.target.value = e.target.value.replace(/[^\d]/g, '').replace(/(.{4})/g, '$1 ').trim();
+        updateCard();
+    });
+</script>
 
 </body>
 </html>

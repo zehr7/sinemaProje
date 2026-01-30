@@ -1,42 +1,117 @@
 {% for movie in movies %}
 <div class="col-lg-3 col-md-4 col-sm-6 mb-4 movie-fade-in">
-    <div class="movie-card-wrapper" style="background: #121212; border-radius: 12px; overflow: hidden; height: 100%; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; display: flex; flex-direction: column; position: relative;">
+    <div class="movie-card-wrapper">
         
-        <a href="{% url 'movie_detail' movie.id %}" style="text-decoration: none; height: 100%; display: flex; flex-direction: column;">
+        <a href="{% url 'movie_detail' movie.id %}?city={{ selected_city|default:'' }}&cinema={{ selected_cinema|default:'' }}&date={{ selected_date|default:'' }}" class="card-link">
             
-            <div class="poster-box" style="height: 380px; width: 100%; position: relative; overflow: hidden;">
-                <img src="{{ movie.poster }}" alt="{{ movie.title }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;">
+            <div class="poster-box">
+                <img src="{{ movie.poster }}" alt="{{ movie.title }}">
                 
-                <div class="view-btn" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(229, 9, 20, 0.85); backdrop-filter: blur(4px); color: white; padding: 12px 30px; border-radius: 50px; font-weight: 800; opacity: 0; transition: 0.3s; letter-spacing: 1.5px; box-shadow: 0 0 20px rgba(229, 9, 20, 0.5);">
-                    DETAYLAR <i class="fas fa-arrow-right ms-2"></i>
+                <div class="rating-badge">
+                    <i class="fas fa-star text-warning me-1"></i>{{ movie.rating }}
+                </div>
                 </div>
 
-                <div style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.8); padding: 5px 12px; border-radius: 8px; color: #ffc107; font-weight: bold; font-size: 0.85rem; border: 1px solid rgba(255,255,255,0.1);">
-                    <i class="fas fa-star me-1"></i>{{ movie.rating }}
-                </div>
-            </div>
-
-            <div class="card-body" style="padding: 15px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(to bottom, #121212, #080808);">
+            <div class="card-content">
                 <div>
-                    <h6 style="color: white; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; font-size: 1.05rem;">{{ movie.title }}</h6>
-                    <div style="display: flex; justify-content: space-between; color: #999; font-size: 0.8rem; margin-bottom: 15px; font-weight: 500;">
-                        <span>{{ movie.genre }}</span>
-                        <span>{{ movie.duration }} dk</span>
+                    <h6 class="movie-title">{{ movie.title }}</h6>
+                    <div class="movie-meta">
+                        <span class="genre-tag">{{ movie.genre }}</span>
+                        <span><i class="far fa-clock me-1"></i>{{ movie.duration }} dk</span>
                     </div>
                 </div>
                 
-                <div class="btn-ticket-custom" style="display: block; text-align: center; border: 1px solid #e50914; color: #e50914; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; transition: 0.3s; margin-top: auto;">
-                    BİLET AL <i class="fas fa-ticket-alt ms-2"></i>
+                <div class="creative-btn">
+                    <span class="btn-text">BİLET AL</span>
+                    <span class="btn-icon"><i class="fas fa-ticket-alt"></i></span>
                 </div>
             </div>
         </a>
     </div>
 
     <style>
-        .movie-card-wrapper:hover { transform: translateY(-8px); border-color: #e50914 !important; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
-        .movie-card-wrapper:hover img { transform: scale(1.1); filter: brightness(0.5); }
-        .movie-card-wrapper:hover .view-btn { opacity: 1 !important; transform: translate(-50%, -50%) scale(1.1) !important; }
-        .movie-card-wrapper:hover .btn-ticket-custom { background: #e50914; color: white !important; box-shadow: 0 0 15px rgba(229, 9, 20, 0.4); }
+        .movie-card-wrapper {
+            background: #0f1014;
+            border-radius: 16px;
+            overflow: hidden;
+            height: 100%;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .card-link { text-decoration: none; height: 100%; display: flex; flex-direction: column; }
+        
+        /* Poster Ayarları */
+        .poster-box { height: 360px; width: 100%; position: relative; overflow: hidden; }
+        .poster-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease, filter 0.6s ease; }
+        
+        .rating-badge {
+            position: absolute; top: 12px; right: 12px;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(5px);
+            padding: 4px 10px; border-radius: 8px;
+            color: white; font-weight: 700; font-size: 0.8rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 2;
+        }
+
+        /* Hover Durumları - Sadece poster kararıyor ve yaklaşıyor */
+        .movie-card-wrapper:hover {
+            transform: translateY(-10px);
+            border-color: rgba(229, 9, 20, 0.5);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+        }
+        .movie-card-wrapper:hover img { 
+            transform: scale(1.1); 
+            filter: brightness(0.6); /* Hafifçe karart */
+        }
+       
+        /* İçerik */
+        .card-content {
+            padding: 18px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;
+            background: linear-gradient(180deg, #0f1014 0%, #050505 100%);
+        }
+        .movie-title { color: white; font-weight: 700; font-size: 1.1rem; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .movie-meta { display: flex; justify-content: space-between; color: #888; font-size: 0.85rem; margin-bottom: 15px; }
+        .genre-tag { color: #ccc; background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; }
+
+        /* YENİ BUTON TASARIMI */
+        .creative-btn {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(229, 9, 20, 0.3);
+            color: #e50914;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+            overflow: hidden;
+            position: relative;
+            margin-top: auto;
+        }
+        
+        .creative-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(229, 9, 20, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .movie-card-wrapper:hover .creative-btn {
+            background: #e50914;
+            color: white;
+            box-shadow: 0 0 15px rgba(229, 9, 20, 0.4);
+            border-color: #e50914;
+        }
+        
+        .movie-card-wrapper:hover .creative-btn::before { left: 100%; }
+        
+        .btn-icon { transform: translateX(0); transition: 0.3s; }
+        .movie-card-wrapper:hover .btn-icon { transform: translateX(-5px) rotate(-10deg); }
+
     </style>
 </div>
 {% empty %}
